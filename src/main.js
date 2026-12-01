@@ -37,7 +37,12 @@ const isResume = (val) => {
 };
 const fmtPrice = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const optimizeBloggerImg = (url, size = '600') => {
-    if (!url || !url.includes('blogger.googleusercontent.com')) return url;
+    if (!url) return url;
+    if (url.includes('ik.imagekit.io') && !url.includes('tr=') && !url.includes('/tr:')) {
+        const sep = url.includes('?') ? '&' : '?';
+        return `${url}${sep}tr=w-${size},f-auto,q-auto`;
+    }
+    if (!url.includes('blogger.googleusercontent.com')) return url;
     return url.replace(/\/s\d+\//, `/w${size}/`).replace(/\/s\d+$/, `/w${size}`);
 };
 // Append the "Comment faire la commande ?" contact image to every product description.

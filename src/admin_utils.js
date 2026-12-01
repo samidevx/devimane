@@ -7,6 +7,17 @@ const DEFAULT_REPO = 'samidevx/devimane';
 const DEFAULT_BRANCH = 'main';
 const DEFAULT_PATH = 'src/data/products.json';
 
+// --- IMAGEKIT.IO CONFIG KEYS ---
+const IK_ENDPOINT_KEY = 'store_admin_imagekit_endpoint';
+const IK_PUBLIC_KEY = 'store_admin_imagekit_public_key';
+const IK_PRIVATE_KEY = 'store_admin_imagekit_private_key';
+const IK_AUTH_URL_KEY = 'store_admin_imagekit_auth_url';
+const IK_FOLDER_KEY = 'store_admin_imagekit_folder';
+
+const DEFAULT_IK_ENDPOINT = 'https://ik.imagekit.io/jxfukxcqm/';
+const DEFAULT_IK_PUBLIC_KEY = 'public_MKkAgILzTOKENA3I23kofiI60XY=';
+const DEFAULT_IK_FOLDER = '/products';
+
 // --- AUTH & PASSWORD SECURITY ---
 const AUTH_SALT = '_x10_store_secure_salt_2026_';
 // SHA-256 salted hash of initial default 'admin123'
@@ -416,5 +427,147 @@ export const adminUtils = {
         } catch (e) {
             return JSON.parse(localStorage.getItem('captured_orders') || sessionStorage.getItem('captured_orders') || '[]');
         }
+    },
+
+    // =========================================================================
+    // IMAGEKIT.IO CONFIG & DIRECT UPLOAD
+    // =========================================================================
+    getImageKitConfig: () => {
+        return {
+            urlEndpoint: localStorage.getItem(IK_ENDPOINT_KEY) || DEFAULT_IK_ENDPOINT,
+            publicKey: localStorage.getItem(IK_PUBLIC_KEY) || DEFAULT_IK_PUBLIC_KEY,
+            privateKey: localStorage.getItem(IK_PRIVATE_KEY) || '',
+            authEndpoint: localStorage.getItem(IK_AUTH_URL_KEY) || '',
+            folder: localStorage.getItem(IK_FOLDER_KEY) || DEFAULT_IK_FOLDER
+        };
+    },
+
+    setImageKitConfig: ({ urlEndpoint, publicKey, privateKey, authEndpoint, folder }) => {
+        if (urlEndpoint !== undefined) localStorage.setItem(IK_ENDPOINT_KEY, urlEndpoint.trim() || DEFAULT_IK_ENDPOINT);
+        if (publicKey !== undefined) localStorage.setItem(IK_PUBLIC_KEY, publicKey.trim() || DEFAULT_IK_PUBLIC_KEY);
+        if (privateKey !== undefined) localStorage.setItem(IK_PRIVATE_KEY, privateKey.trim());
+        if (authEndpoint !== undefined) localStorage.setItem(IK_AUTH_URL_KEY, authEndpoint.trim());
+        if (folder !== undefined) localStorage.setItem(IK_FOLDER_KEY, folder.trim() || DEFAULT_IK_FOLDER);
+    },
+
+    /** Generate HMAC-SHA1 upload signature in-browser via Web Crypto API. */
+    signImageKitParams: async (privateKey) => {
+        const token = (crypto?.randomUUID)
+            ? crypto.randomUUID()
+            : `ik-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+        const expire = Math.floor(Date.now() / 1000) + 1800;
+        const enc = new TextEncoder();
+        const cryptoKey = await crypto.subtle.importKey(
+            'raw',
+            enc.encode(privateKey),
+            { name: 'HMAC', hash: 'SHA-1' },
+            false,
+            ['sign']
+        );
+        const sigBuf = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(token + String(expire)));
+        const signature = Array.from(new Uint8Array(sigBuf))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+        return { token, expire, signature };
+    },
+
+    /** Resolve ImageKit auth signature from custom authEndpoint, local Vite server, or localStorage privateKey. */
+    getImageKitAuthParams: async () => {
+        const cfg = adminUtils.getImageKitConfig();
+
+        // 1. Custom remote auth endpoint (if configured)
+        if (cfg.authEndpoint) {
+            const res = await fetch(cfg.authEndpoint);
+            if (!res.ok) throw new Error(`Auth endpoint error (${res.status})`);
+            const data = await res.json();
+            if (data.signature && data.token && data.expire) {
+                return { ...data, publicKey: data.publicKey || cfg.publicKey, source: 'custom_endpoint' };
+            }
+            throw new Error('Auth endpoint response missing token/expire/signature.');
+        }
+
+        // 2. Local Vite dev server (/api/imagekit-auth reading .env.local)
+        try {
+            const res = await fetch('/api/imagekit-auth');
+            const ctype = res.headers.get('content-type') || '';
+            if (res.ok && ctype.includes('application/json')) {
+                const data = await res.json();
+                if (data.configured && data.signature && data.token && data.expire) {
+                    return { ...data, publicKey: data.publicKey || cfg.publicKey, source: 'local_dev' };
+                }
+            }
+        } catch (e) {
+            // Static host without local middleware; continue to browser key fallback
+        }
+
+        // 3. LocalStorage Private Key (for GitHub Pages / static admin browser session)
+        if (cfg.privateKey) {
+            const signed = await adminUtils.signImageKitParams(cfg.privateKey);
+            return { ...signed, publicKey: cfg.publicKey, source: 'browser_key' };
+        }
+
+        const err = new Error('Clé privée ImageKit non configurée dans ce navigateur.');
+        err.code = 'MISSING_IK_AUTH';
+        throw err;
+    },
+
+    /** Upload a File/Blob directly to ImageKit.io with progress callback. */
+    uploadToImageKit: async (file, { folder, onProgress } = {}) => {
+        if (!file) throw new Error('Aucun fichier sélectionné.');
+        if (file.size > 25 * 1024 * 1024) {
+            throw new Error(`Le fichier "${file.name}" dépasse 25 MB.`);
+        }
+
+        const cfg = adminUtils.getImageKitConfig();
+        const auth = await adminUtils.getImageKitAuthParams();
+        const cleanName = (file.name || `image-${Date.now()}.webp`)
+            .replace(/[^a-zA-Z0-9._-]/g, '-');
+        const targetFolder = folder || cfg.folder || DEFAULT_IK_FOLDER;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('fileName', cleanName);
+        formData.append('publicKey', auth.publicKey || cfg.publicKey);
+        formData.append('signature', auth.signature);
+        formData.append('expire', String(auth.expire));
+        formData.append('token', auth.token);
+        formData.append('useUniqueFileName', 'true');
+        if (targetFolder) {
+            formData.append('folder', targetFolder.startsWith('/') ? targetFolder : `/${targetFolder}`);
+        }
+
+        return await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://upload.imagekit.io/api/v1/files/upload', true);
+
+            xhr.upload.onprogress = (ev) => {
+                if (ev.lengthComputable && typeof onProgress === 'function') {
+                    onProgress(Math.round((ev.loaded / ev.total) * 100));
+                }
+            };
+
+            xhr.onload = () => {
+                let data = {};
+                try {
+                    data = JSON.parse(xhr.responseText || '{}');
+                } catch (e) {
+                    // ignore
+                }
+                if (xhr.status >= 200 && xhr.status < 300 && data.url) {
+                    resolve({
+                        success: true,
+                        url: data.url,
+                        thumbnailUrl: data.thumbnailUrl || data.url,
+                        fileId: data.fileId,
+                        name: data.name
+                    });
+                } else {
+                    reject(new Error(data.message || `ImageKit upload failed (${xhr.status})`));
+                }
+            };
+
+            xhr.onerror = () => reject(new Error('Erreur réseau lors de l\'upload vers ImageKit.io'));
+            xhr.send(formData);
+        });
     }
 };

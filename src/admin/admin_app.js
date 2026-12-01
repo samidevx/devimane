@@ -78,9 +78,9 @@ export const adminApp = {
 
                     <!-- SIDEBAR FOOTER -->
                     <div class="adm-sidebar-footer">
-                        <button class="adm-settings-pill" id="admSettingsBtn" title="GitHub & Store Settings">
-                            <i class="fa-brands fa-github"></i>
-                            <span>GitHub Sync</span>
+                        <button class="adm-settings-pill" id="admSettingsBtn" title="GitHub, ImageKit.io & Store Settings">
+                            <i class="fa fa-sliders"></i>
+                            <span>Settings & APIs</span>
                         </button>
 
                         <div class="adm-user-card">
@@ -581,22 +581,54 @@ export const adminApp = {
                     </div>
 
                     <!-- ========================================================
-                         MEDIA (IMAGE 3)
+                         MEDIA (IMAGEKIT.IO UPLOAD + URL)
                          ======================================================== -->
                     <div class="adm-field-group" style="margin-bottom: 24px;">
-                        <label class="adm-label">FEATURED IMAGE URL <span class="req">*</span></label>
-                        <input type="text" class="adm-input" id="inp-featuredImage" required value="${p?.featuredImage || ''}" placeholder="https://blogger.googleusercontent.com/..." />
-                        <div class="adm-img-previews-row" id="featuredImgPreview">
-                            ${p?.featuredImage ? `<img src="${p.featuredImage}" class="adm-img-preview-thumb" alt="Featured preview" />` : ''}
+                        <div class="adm-label-row">
+                            <label class="adm-label">FEATURED IMAGE URL <span class="req">*</span></label>
+                            <button type="button" class="adm-upload-btn-sm" id="btnUploadFeatured">
+                                <i class="fa fa-cloud-arrow-up"></i>
+                                <span>Upload Image (ImageKit)</span>
+                            </button>
                         </div>
+                        <input type="text" class="adm-input" id="inp-featuredImage" required value="${p?.featuredImage || ''}" placeholder="https://ik.imagekit.io/jxfukxcqm/..." />
+                        <input type="file" id="file-featuredImage" accept="image/*" style="display:none;" />
+                        <div class="adm-dropzone" id="dropzone-featuredImage">
+                            <i class="fa fa-image"></i>
+                            <span>Glissez une image ici ou cliquez pour uploader sur ImageKit.io</span>
+                        </div>
+                        <div class="adm-upload-progress" id="progress-featuredImage">
+                            <div class="adm-upload-progress-meta">
+                                <span class="prog-text">Upload en cours...</span>
+                                <span class="prog-pct">0%</span>
+                            </div>
+                            <div class="adm-upload-progress-track"><div class="adm-upload-progress-fill"></div></div>
+                        </div>
+                        <div class="adm-img-previews-row" id="featuredImgPreview"></div>
                     </div>
 
                     <div class="adm-field-group" style="margin-bottom: 28px;">
-                        <label class="adm-label">GALLERY URLS (ONE PER LINE)</label>
-                        <textarea class="adm-input" id="inp-gallery" style="height: 110px; resize: vertical;" placeholder="https://blogger.googleusercontent.com/img/1&#10;https://blogger.googleusercontent.com/img/2">${galleryLines}</textarea>
-                        <div class="adm-img-previews-row" id="galleryPreview">
-                            ${(p?.gallery || []).map(url => `<img src="${url}" class="adm-img-preview-thumb" alt="Gallery thumb" />`).join('')}
+                        <div class="adm-label-row">
+                            <label class="adm-label">GALLERY URLS (ONE PER LINE)</label>
+                            <button type="button" class="adm-upload-btn-sm" id="btnUploadGallery">
+                                <i class="fa fa-images"></i>
+                                <span>Upload Multiple Images (ImageKit)</span>
+                            </button>
                         </div>
+                        <textarea class="adm-input" id="inp-gallery" style="height: 110px; resize: vertical;" placeholder="https://ik.imagekit.io/jxfukxcqm/img1.webp&#10;https://ik.imagekit.io/jxfukxcqm/img2.webp">${galleryLines}</textarea>
+                        <input type="file" id="file-gallery" accept="image/*" multiple style="display:none;" />
+                        <div class="adm-dropzone" id="dropzone-gallery">
+                            <i class="fa fa-cloud-arrow-up"></i>
+                            <span>Glissez plusieurs images ici ou cliquez pour les ajouter à la galerie (ImageKit.io)</span>
+                        </div>
+                        <div class="adm-upload-progress" id="progress-gallery">
+                            <div class="adm-upload-progress-meta">
+                                <span class="prog-text">Upload en cours...</span>
+                                <span class="prog-pct">0%</span>
+                            </div>
+                            <div class="adm-upload-progress-track"><div class="adm-upload-progress-fill"></div></div>
+                        </div>
+                        <div class="adm-img-previews-row" id="galleryPreview"></div>
                     </div>
 
                     <!-- ========================================================
@@ -642,7 +674,21 @@ export const adminApp = {
                          DESCRIPTION (HTML) (IMAGE 3)
                          ======================================================== -->
                     <div class="adm-field-group">
-                        <label class="adm-label">DESCRIPTION (HTML)</label>
+                        <div class="adm-label-row">
+                            <label class="adm-label">DESCRIPTION (HTML)</label>
+                            <button type="button" class="adm-upload-btn-sm" id="btnUploadDescImg">
+                                <i class="fa fa-cloud-arrow-up"></i>
+                                <span>Upload &amp; Insert Image (ImageKit)</span>
+                            </button>
+                        </div>
+                        <input type="file" id="file-descImage" accept="image/*" multiple style="display:none;" />
+                        <div class="adm-upload-progress" id="progress-descImage" style="margin-bottom:8px;">
+                            <div class="adm-upload-progress-meta">
+                                <span class="prog-text">Upload en cours...</span>
+                                <span class="prog-pct">0%</span>
+                            </div>
+                            <div class="adm-upload-progress-track"><div class="adm-upload-progress-fill"></div></div>
+                        </div>
                         <div class="adm-desc-editor-box">
                             <div class="adm-desc-tabs">
                                 <button type="button" class="adm-desc-tab-btn active" id="tabDescHtml">HTML Source</button>
@@ -883,25 +929,199 @@ export const adminApp = {
             };
         });
 
-        // Featured image preview
+        // Featured image preview (with remove button)
         const featInput = document.getElementById('inp-featuredImage');
         const featPreview = document.getElementById('featuredImgPreview');
+        const renderFeaturedPreview = () => {
+            if (!featInput || !featPreview) return;
+            const url = featInput.value.trim();
+            featPreview.innerHTML = url
+                ? `<div class="adm-thumb-wrap">
+                       <img src="${url}" class="adm-img-preview-thumb" onerror="this.closest('.adm-thumb-wrap').remove()" />
+                       <button type="button" class="adm-thumb-remove" id="btnRemoveFeatured" title="Supprimer l'image"><i class="fa fa-xmark"></i></button>
+                   </div>`
+                : '';
+            const rmBtn = document.getElementById('btnRemoveFeatured');
+            if (rmBtn) {
+                rmBtn.onclick = () => {
+                    featInput.value = '';
+                    renderFeaturedPreview();
+                };
+            }
+        };
         if (featInput && featPreview) {
-            featInput.addEventListener('input', () => {
-                const url = featInput.value.trim();
-                featPreview.innerHTML = url ? `<img src="${url}" class="adm-img-preview-thumb" onerror="this.remove()" />` : '';
-            });
+            featInput.addEventListener('input', renderFeaturedPreview);
+            renderFeaturedPreview();
         }
 
-        // Gallery textarea preview
+        // Gallery textarea preview (with individual remove buttons)
         const galleryInput = document.getElementById('inp-gallery');
         const galleryPreview = document.getElementById('galleryPreview');
-        if (galleryInput && galleryPreview) {
-            galleryInput.addEventListener('input', () => {
-                const lines = galleryInput.value.split('\n').map(s => s.trim()).filter(s => s.length > 0);
-                galleryPreview.innerHTML = lines.map(url => `<img src="${url}" class="adm-img-preview-thumb" onerror="this.remove()" />`).join('');
+        const renderGalleryPreview = () => {
+            if (!galleryInput || !galleryPreview) return;
+            const lines = galleryInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+            galleryPreview.innerHTML = lines.map((url, idx) => `
+                <div class="adm-thumb-wrap">
+                    <img src="${url}" class="adm-img-preview-thumb" onerror="this.closest('.adm-thumb-wrap').remove()" />
+                    <button type="button" class="adm-thumb-remove btn-rm-gallery-item" data-idx="${idx}" title="Retirer de la galerie"><i class="fa fa-xmark"></i></button>
+                </div>
+            `).join('');
+            galleryPreview.querySelectorAll('.btn-rm-gallery-item').forEach(btn => {
+                btn.onclick = () => {
+                    const idx = Number(btn.dataset.idx);
+                    const updated = galleryInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+                    updated.splice(idx, 1);
+                    galleryInput.value = updated.join('\n');
+                    renderGalleryPreview();
+                };
             });
+        };
+        if (galleryInput && galleryPreview) {
+            galleryInput.addEventListener('input', renderGalleryPreview);
+            renderGalleryPreview();
         }
+
+        // ImageKit.io direct upload wiring (Featured, Gallery, Description HTML)
+        const bindImageKitUploader = ({ btnId, inputId, dropzoneId, progressId, folderSuffix, onSuccessUrls }) => {
+            const btn = document.getElementById(btnId);
+            const fileInput = document.getElementById(inputId);
+            const dropzone = dropzoneId ? document.getElementById(dropzoneId) : null;
+            const progBox = document.getElementById(progressId);
+            if (!btn || !fileInput) return;
+
+            const processFiles = async (fileList) => {
+                const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+                if (files.length === 0) {
+                    showToast('Veuillez sélectionner une image valide (JPG, PNG, WebP...).', 'error');
+                    return;
+                }
+
+                const origBtnHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> <span>Uploading...</span>';
+                if (progBox) progBox.classList.add('active');
+
+                const slug = (document.getElementById('inp-id')?.value || '').trim();
+                const baseFolder = adminUtils.getImageKitConfig().folder || '/products';
+                const targetFolder = folderSuffix
+                    ? `${baseFolder.replace(/\/$/, '')}/${folderSuffix}`
+                    : (slug ? `${baseFolder.replace(/\/$/, '')}/${slug}` : baseFolder);
+
+                const uploadedUrls = [];
+                try {
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const res = await adminUtils.uploadToImageKit(file, {
+                            folder: targetFolder,
+                            onProgress: (pct) => {
+                                if (!progBox) return;
+                                const textEl = progBox.querySelector('.prog-text');
+                                const pctEl = progBox.querySelector('.prog-pct');
+                                const fillEl = progBox.querySelector('.adm-upload-progress-fill');
+                                if (textEl) textEl.textContent = files.length > 1
+                                    ? `Upload ${i + 1}/${files.length} : ${file.name}`
+                                    : `Upload : ${file.name}`;
+                                if (pctEl) pctEl.textContent = `${pct}%`;
+                                if (fillEl) fillEl.style.width = `${pct}%`;
+                            }
+                        });
+                        if (res?.url) uploadedUrls.push(res.url);
+                    }
+                    if (uploadedUrls.length > 0) {
+                        onSuccessUrls(uploadedUrls);
+                        showToast(`${uploadedUrls.length} image(s) uploadée(s) sur ImageKit.io !`, 'success');
+                    }
+                } catch (err) {
+                    if (err?.code === 'MISSING_IK_AUTH') {
+                        adminApp.openImageKitAuthPrompt(() => processFiles(files));
+                    } else {
+                        showToast(err.message || 'Erreur upload ImageKit', 'error');
+                    }
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnHtml;
+                    fileInput.value = '';
+                    if (progBox) {
+                        setTimeout(() => {
+                            progBox.classList.remove('active');
+                            const fillEl = progBox.querySelector('.adm-upload-progress-fill');
+                            if (fillEl) fillEl.style.width = '0%';
+                        }, 600);
+                    }
+                }
+            };
+
+            btn.onclick = () => fileInput.click();
+            fileInput.onchange = (e) => processFiles(e.target.files);
+
+            if (dropzone) {
+                dropzone.onclick = () => fileInput.click();
+                dropzone.ondragover = (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('drag-over');
+                };
+                dropzone.ondragleave = () => dropzone.classList.remove('drag-over');
+                dropzone.ondrop = (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('drag-over');
+                    processFiles(e.dataTransfer?.files);
+                };
+            }
+        };
+
+        // 1. Featured Image Uploader
+        bindImageKitUploader({
+            btnId: 'btnUploadFeatured',
+            inputId: 'file-featuredImage',
+            dropzoneId: 'dropzone-featuredImage',
+            progressId: 'progress-featuredImage',
+            onSuccessUrls: (urls) => {
+                if (featInput && urls[0]) {
+                    featInput.value = urls[0];
+                    renderFeaturedPreview();
+                }
+            }
+        });
+
+        // 2. Gallery Multi-Image Uploader
+        bindImageKitUploader({
+            btnId: 'btnUploadGallery',
+            inputId: 'file-gallery',
+            dropzoneId: 'dropzone-gallery',
+            progressId: 'progress-gallery',
+            onSuccessUrls: (urls) => {
+                if (galleryInput) {
+                    const existing = galleryInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+                    galleryInput.value = [...existing, ...urls].join('\n');
+                    renderGalleryPreview();
+                }
+            }
+        });
+
+        // 3. Description HTML Image Uploader
+        bindImageKitUploader({
+            btnId: 'btnUploadDescImg',
+            inputId: 'file-descImage',
+            progressId: 'progress-descImage',
+            folderSuffix: 'descriptions',
+            onSuccessUrls: (urls) => {
+                const descEl = document.getElementById('inp-description');
+                const titleVal = (document.getElementById('inp-title')?.value || 'Produit').replace(/"/g, '&quot;');
+                if (!descEl) return;
+                const tags = urls.map(u => `<img src="${u}" alt="${titleVal}" loading="lazy" style="width:100%;height:auto;" />`).join('\n');
+                const start = descEl.selectionStart ?? descEl.value.length;
+                const end = descEl.selectionEnd ?? descEl.value.length;
+                const prefix = descEl.value.slice(0, start);
+                const suffix = descEl.value.slice(end);
+                const sepBefore = prefix && !prefix.endsWith('\n') ? '\n' : '';
+                const sepAfter = suffix && !suffix.startsWith('\n') ? '\n' : '';
+                descEl.value = prefix + sepBefore + tags + sepAfter + suffix;
+                const previewEl = document.getElementById('descPreviewBox');
+                if (previewEl && previewEl.style.display !== 'none') {
+                    previewEl.innerHTML = descEl.value;
+                }
+            }
+        });
 
         // Add Offer Row
         const btnAddOfferRow = document.getElementById('btnAddOfferRow');
@@ -1101,22 +1321,122 @@ export const adminApp = {
         };
     },
 
+    openImageKitAuthPrompt: (onSavedRetry) => {
+        const ikCfg = adminUtils.getImageKitConfig();
+        const overlay = document.createElement('div');
+        overlay.className = 'adm-modal-overlay';
+        overlay.innerHTML = `
+            <div class="adm-modal" style="max-width: 480px;">
+                <div class="adm-modal-title">
+                    <i class="fa fa-cloud-arrow-up" style="color:var(--adm-purple-light); margin-right:8px;"></i>
+                    Configuration ImageKit.io requise
+                </div>
+                <div class="adm-modal-desc">
+                    Pour uploader directement depuis GitHub Pages, entrez votre <strong>ImageKit Private Key</strong> (elle est enregistrée uniquement dans votre navigateur, jamais envoyée sur GitHub).
+                </div>
+                <div class="adm-field-group" style="margin-bottom: 14px;">
+                    <label class="adm-label">URL Endpoint</label>
+                    <input type="text" class="adm-input" id="promptIkEndpoint" value="${ikCfg.urlEndpoint}" />
+                </div>
+                <div class="adm-field-group" style="margin-bottom: 14px;">
+                    <label class="adm-label">Public Key</label>
+                    <input type="text" class="adm-input" id="promptIkPublic" value="${ikCfg.publicKey}" />
+                </div>
+                <div class="adm-field-group" style="margin-bottom: 18px;">
+                    <label class="adm-label">Private Key <span class="req">*</span></label>
+                    <input type="password" class="adm-input" id="promptIkPrivate" value="${ikCfg.privateKey}" placeholder="private_xxxxxxxxxxxxxxxxxxxx" />
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="adm-btn adm-btn-ghost" id="promptIkCancel">Annuler</button>
+                    <button type="button" class="adm-btn adm-btn-purple" id="promptIkSave">Enregistrer &amp; Uploader</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        const close = () => overlay.remove();
+        overlay.querySelector('#promptIkCancel').onclick = close;
+        overlay.onclick = (e) => { if (e.target === overlay) close(); };
+        overlay.querySelector('#promptIkSave').onclick = () => {
+            const urlEndpoint = overlay.querySelector('#promptIkEndpoint').value.trim();
+            const publicKey = overlay.querySelector('#promptIkPublic').value.trim();
+            const privateKey = overlay.querySelector('#promptIkPrivate').value.trim();
+            if (!privateKey) {
+                alert('Veuillez saisir votre Private Key ImageKit.');
+                return;
+            }
+            adminUtils.setImageKitConfig({ urlEndpoint, publicKey, privateKey });
+            close();
+            showToast('ImageKit.io configuré ! Reprise de l\'upload...', 'success');
+            if (typeof onSavedRetry === 'function') onSavedRetry();
+        };
+    },
+
     openSettingsModal: () => {
         const ghCfg = adminUtils.getGitHubConfig();
+        const ikCfg = adminUtils.getImageKitConfig();
 
         const overlay = document.createElement('div');
         overlay.className = 'adm-modal-overlay';
         overlay.innerHTML = `
-            <div class="adm-modal" style="max-width: 600px;">
+            <div class="adm-modal" style="max-width: 620px;">
                 <div class="adm-modal-title">
-                    <i class="fa-brands fa-github" style="color:var(--adm-purple-light); margin-right:8px;"></i>
-                    Paramètres & Synchronisation GitHub
+                    <i class="fa fa-sliders" style="color:var(--adm-purple-light); margin-right:8px;"></i>
+                    Paramètres (GitHub, ImageKit.io &amp; Sécurité)
                 </div>
                 <div class="adm-modal-desc">
-                    Toutes les modifications du catalogue seront directement <strong>commit & push</strong> dans <code>src/data/products.json</code> sur GitHub pour déclencher le déploiement automatique.
+                    Configurez la synchronisation <strong>GitHub</strong> et le stockage média <strong>ImageKit.io</strong>. Toutes les clés secrètes restent stockées uniquement dans votre navigateur.
                 </div>
 
+                <!-- IMAGEKIT.IO MEDIA STORAGE -->
                 <div style="background:#090d16; border:1px solid #1f2b42; border-radius:10px; padding:16px; margin-bottom:20px;">
+                    <div style="font-size:12px; font-weight:800; color:#fff; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+                        <i class="fa fa-cloud-arrow-up" style="color:#34d399;"></i>
+                        <span>ImageKit.io — Upload d'Images</span>
+                    </div>
+
+                    <div class="adm-field-group" style="margin-bottom: 12px;">
+                        <label class="adm-label">URL Endpoint</label>
+                        <input type="text" class="adm-input" id="cfgIkEndpoint" value="${ikCfg.urlEndpoint}" placeholder="https://ik.imagekit.io/your_id/" />
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom: 12px;">
+                        <div class="adm-field-group">
+                            <label class="adm-label">Public Key</label>
+                            <input type="text" class="adm-input" id="cfgIkPublic" value="${ikCfg.publicKey}" placeholder="public_..." />
+                        </div>
+                        <div class="adm-field-group">
+                            <label class="adm-label">Dossier ImageKit (Folder)</label>
+                            <input type="text" class="adm-input" id="cfgIkFolder" value="${ikCfg.folder}" placeholder="/products" />
+                        </div>
+                    </div>
+
+                    <div class="adm-field-group" style="margin-bottom: 12px;">
+                        <label class="adm-label">Private Key (Navigateur / GitHub Pages)</label>
+                        <input type="password" class="adm-input" id="cfgIkPrivate" value="${ikCfg.privateKey}" placeholder="private_... (auto-gérée en local via .env.local)" />
+                        <small style="color:var(--adm-text-dim); font-size:11px; margin-top:4px; display:block;">
+                            En local (<code>npm run dev</code>), la clé vient de <code>.env.local</code>. En ligne (GitHub Pages), sauvegardez-la ici dans votre navigateur.
+                        </small>
+                    </div>
+
+                    <div class="adm-field-group" style="margin-bottom: 10px;">
+                        <label class="adm-label">Auth Endpoint Personnalisé (Optionnel)</label>
+                        <input type="text" class="adm-input" id="cfgIkAuthUrl" value="${ikCfg.authEndpoint}" placeholder="https://votre-api.com/imagekit-auth (optionnel)" />
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+                        <button type="button" class="adm-btn adm-btn-secondary" id="btnTestImageKit" style="font-size:12px; padding:6px 14px;">
+                            <i class="fa fa-check-double"></i> Tester ImageKit Auth
+                        </button>
+                    </div>
+                </div>
+
+                <!-- GITHUB SYNC -->
+                <div style="background:#090d16; border:1px solid #1f2b42; border-radius:10px; padding:16px; margin-bottom:20px;">
+                    <div style="font-size:12px; font-weight:800; color:#fff; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-brands fa-github" style="color:var(--adm-purple-light);"></i>
+                        <span>Synchronisation GitHub (products.json)</span>
+                    </div>
+
                     <div class="adm-field-group" style="margin-bottom: 14px;">
                         <label class="adm-label">Dépôt GitHub (Repository)</label>
                         <input type="text" class="adm-input" id="cfgGhRepo" value="${ghCfg.repo}" placeholder="username/repository" />
@@ -1235,12 +1555,38 @@ export const adminApp = {
             }
         };
 
+        const saveIkFromInputs = () => {
+            adminUtils.setImageKitConfig({
+                urlEndpoint: overlay.querySelector('#cfgIkEndpoint').value.trim(),
+                publicKey: overlay.querySelector('#cfgIkPublic').value.trim(),
+                privateKey: overlay.querySelector('#cfgIkPrivate').value.trim(),
+                folder: overlay.querySelector('#cfgIkFolder').value.trim(),
+                authEndpoint: overlay.querySelector('#cfgIkAuthUrl').value.trim()
+            });
+        };
+
+        // Test ImageKit Auth
+        overlay.querySelector('#btnTestImageKit').onclick = async () => {
+            saveIkFromInputs();
+            const testBtn = overlay.querySelector('#btnTestImageKit');
+            testBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Test en cours...';
+            try {
+                const auth = await adminUtils.getImageKitAuthParams();
+                alert(`✅ ImageKit.io prêt !\nMode Auth : ${auth.source}\nPublic Key : ${auth.publicKey}\nSignature générée avec succès.`);
+            } catch (err) {
+                alert(`❌ ImageKit non prêt : ${err.message}`);
+            } finally {
+                testBtn.innerHTML = '<i class="fa fa-check-double"></i> Tester ImageKit Auth';
+            }
+        };
+
         // Save Settings
         overlay.querySelector('#modalSaveSettingsBtn').onclick = () => {
+            saveIkFromInputs();
             const token = overlay.querySelector('#cfgGhToken').value.trim();
             const repo = overlay.querySelector('#cfgGhRepo').value.trim();
             adminUtils.setGitHubConfig({ token, repo });
-            showToast('Paramètres GitHub enregistrés avec succès !');
+            showToast('Paramètres GitHub & ImageKit enregistrés avec succès !');
             close();
         };
 
