@@ -1,5 +1,60 @@
 [
   {
+    "id": "test",
+    "title": "Ceinture de soutien pour la hanche – Soulagement de la sciatique",
+    "price": 22000,
+    "priceOld": null,
+    "costPrice": null,
+    "shippingCost": null,
+    "currency": "FCFA",
+    "stock": "25",
+    "code": "COD05813",
+    "whatsapp": "2250701825463",
+    "pays": "CI",
+    "reviews": "329",
+    "couleur": "",
+    "taille": "",
+    "homePage": "yes",
+    "displayHomePage": "yes",
+    "reviewsSection": "yes",
+    "bundle": "yes",
+    "countdown": "no",
+    "isLandingPage": "no",
+    "modeBlack": "no",
+    "showQuantity": "no",
+    "animated": "no",
+    "resume": "true",
+    "remisePopup": "no",
+    "socialPopup": "yes",
+    "featuredImage": "https://ik.imagekit.io/jxfukxcqm/products/liberte-mouvement_WJp_VIUIm.webp",
+    "gallery": [
+      "https://ik.imagekit.io/jxfukxcqm/products/attelle_onwyG-BFE.webp",
+      "https://ik.imagekit.io/jxfukxcqm/products/design-ajustable_ya-tg8WCG.webp",
+      "https://ik.imagekit.io/jxfukxcqm/products/soutien_7qo3Dy0wxy.webp"
+    ],
+    "offres": [
+      {
+        "qty": 1,
+        "title": "1 Exemplaire (Offre Découverte)",
+        "price": 12000,
+        "oldPrice": 19000
+      },
+      {
+        "qty": 2,
+        "title": "2 Exemplaires (Offre Duo)",
+        "price": 21600,
+        "oldPrice": 38000
+      },
+      {
+        "qty": 3,
+        "title": "3 Exemplaires (Offre Famille)",
+        "price": 30000,
+        "oldPrice": 57000
+      }
+    ],
+    "description": "<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/attelle_6_CyhwrbK.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/design-ajustable_MPTue9FJm.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/douleur_-3LVhyRJb.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/hero_uccPzHHim.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/homme-femme_3rMU5l731B.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/liberte-mouvement_mONrfPt_H.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/produit_bltMdjgVZ.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/produit-rouge_vc9bmXULT.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />\n<img src=\"https://ik.imagekit.io/jxfukxcqm/products/descriptions/soutien_rdjCErgIU.webp\" alt=\"Produit\" loading=\"lazy\" style=\"width:100%;height:auto;\" />"
+  },
+  {
     "id": "montre-luxe-copy",
     "title": "✨ MSTIANQ™ Montre Homme Élégante – Style Premium, Bracelet Confort & Affichage Date (Copie)",
     "price": 310000,
