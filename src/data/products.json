@@ -199,7 +199,7 @@
     ],
     "countdown": "no",
     "animated": "yes",
-    "isLandingPage": "yes",
+    "isLandingPage": "no",
     "modeBlack": "no",
     "showQuantity": "no",
     "resume": "false",
